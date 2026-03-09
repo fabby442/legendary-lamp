@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ian's Dishes</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      background-color: #f9f9f9;
+      color: #333;
+      transition: background 0.5s, color 0.5s;
+      overflow-x: hidden;
+    }
+
+    body.dark-mode {
+      background-color: #1e1e1e;
+      color: #f0f0f0;
+    }
+
+    h1 {
+      font-size: 3em;
+      margin: 20px 0;
+      font-family: 'Georgia', serif;
+      letter-spacing: 2px;
+    }
+
+    .buttons, .dark-mode-toggle {
+      margin: 20px 0;
+    }
+
+    button, .back-button {
+      padding: 15px 30px;
+      margin: 10px;
+      font-size: 1.1em;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    button:hover, .back-button:hover {
+      opacity: 0.85;
+    }
+
+    .dark-mode-toggle button {
+      background: #8e44ad;
+      color: white;
+    }
+
+    .back-button {
+      background: #3498db;
+      color: white;
+    }
+
+    .menu, .category-view, .cart {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 20px auto;
+      max-width: 1000px;
+    }
+
+    .category-view {
+      display: none;
+      opacity: 0;
+      transform: translateX(50px);
+      transition: all 0.5s;
+    }
+
+    .category-view.active {
+      display: flex;
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .item {
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      margin: 10px;
+      padding: 10px;
+      width: 200px;
+      text-align: center;
+      background-color: white;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      transition: background 0.3s, color 0.3s, transform 0.3s;
+    }
+
+    body.dark-mode .item {
+      background-color: #2c2c2c;
+      color: #f0f0f0;
+      border-color: #444;
+    }
+
+    .item img {
+      width: 100%;
+      border-radius: 10px;
+      height: 150px;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+
+    .item img:hover {
+      transform: scale(1.05);
+    }
+
+    .item h3 { margin: 10px 0 5px; }
+    .item p { margin: 5px 0; font-weight: bold; color: #27ae60; }
+    body.dark-mode .item p { color: #2ecc71; }
+
+    .item button { margin-top: 5px; padding: 8px 12px; background: #e74c3c; color: white; border-radius: 5px; cursor: pointer; }
+    .item button:hover { background: #c0392b; }
+
+    .item input[type=number] { width: 50px; margin-top: 5px; padding: 5px; border-radius: 5px; border: 1px solid #ccc; }
+
+    .cart {
+      flex-direction: column;
+      align-items: center;
+      margin-top: 30px;
+      background: #ecf0f1;
+      padding: 20px;
+      border-radius: 10px;
+      transition: background 0.5s, color 0.5s;
+    }
+
+    body.dark-mode .cart { background: #2c2c2c; color: #f0f0f0; }
+
+    .cart h2 { margin-bottom: 15px; }
+    .cart-items { width: 80%; max-width: 600px; text-align: left; list-style: none; padding: 0; }
+    .cart-items li { margin: 5px 0; display: flex; justify-content: space-between; align-items: center; }
+    .cart-items li button { background: #e67e22; margin-left: 10px; padding: 3px 6px; border-radius: 5px; }
+    .cart-items li button:hover { background: #d35400; }
+    .total { font-size: 1.2em; margin-top: 10px; font-weight: bold; }
+
+    @media(max-width: 600px){
+      .item { width: 45%; }
+      h1 { font-size: 2em; }
+    }
+
+    @media(max-width: 400px){
+      .item { width: 90%; }
+      button, .back-button { padding: 10px 20px; font-size: 1em; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Ian's Dishes</h1>
+
+  <!-- Main Menu -->
+  <div class="buttons" id="main-menu">
+    <button id="btn-beverages">Beverages</button>
+    <button id="btn-foods">Foods</button>
+    <button id="btn-desserts">Desserts</button>
+  </div>
+
+  <div class="dark-mode-toggle">
+    <button id="btn-darkmode">Toggle Dark Mode</button>
+  </div>
+
+  <!-- Category Views -->
+  <div class="category-view" id="beverages-view"></div>
+  <div class="category-view" id="foods-view"></div>
+  <div class="category-view" id="desserts-view"></div>
+
+  <!-- Cart -->
+  <div class="cart">
+    <h2>Cart</h2>
+    <ul class="cart-items" id="cart-items"></ul>
+    <div class="total" id="total">Total: $0.00</div>
+  </div>
+
+  <script>
+    const menuData = {
+      beverages: [
+        {name: "Coke", price: 2, img:"https://i.imgur.com/0KFBHTB.jpg"},
+        {name: "Orange Juice", price: 3, img:"https://i.imgur.com/zYpD6Xh.jpg"},
+        {name: "Coffee", price: 2.5, img:"https://i.imgur.com/OgJ6jJX.jpg"},
+        {name: "Tea", price: 2, img:"https://i.imgur.com/0P5Q4Ww.jpg"},
+        {name: "Smoothie", price: 4, img:"https://i.imgur.com/WxKjZHR.jpg"},
+        {name: "Lemonade", price: 2.5, img:"https://i.imgur.com/7D9sHhg.jpg"},
+        {name: "Water", price: 1, img:"https://i.imgur.com/JS3lKQ0.jpg"},
+        {name: "Iced Coffee", price: 3, img:"https://i.imgur.com/AGZ4G3x.jpg"},
+        {name: "Milkshake", price: 3.5, img:"https://i.imgur.com/P2gKkDw.jpg"},
+        {name: "Green Tea", price: 2.5, img:"https://i.imgur.com/4fQJkB1.jpg"}
+      ],
+      foods: [
+        {name: "Pizza", price: 10, img:"https://i.imgur.com/1qgN2jS.jpg"},
+        {name: "Burger", price: 7, img:"https://i.imgur.com/jbKQxqA.jpg"},
+        {name: "Pasta", price: 8, img:"https://i.imgur.com/ksU1Pqa.jpg"},
+        {name: "Salad", price: 6, img:"https://i.imgur.com/3fZV6Xa.jpg"},
+        {name: "Fried Chicken", price: 9, img:"https://i.imgur.com/5F4Hp0K.jpg"},
+        {name: "Sandwich", price: 5, img:"https://i.imgur.com/G9i0fC0.jpg"},
+        {name: "Steak", price: 12, img:"https://i.imgur.com/8HjVt9k.jpg"},
+        {name: "Tacos", price: 7, img:"https://i.imgur.com/ycT9UoY.jpg"},
+        {name: "Sushi", price: 11, img:"https://i.imgur.com/r2QyGxB.jpg"},
+        {name: "Soup", price: 5, img:"https://i.imgur.com/kA9lI1r.jpg"}
+      ],
+      desserts: [
+        {name: "Ice Cream", price: 4, img:"https://i.imgur.com/R0t2n7g.jpg"},
+        {name: "Cake", price: 5, img:"https://i.imgur.com/T6G5H2N.jpg"},
+        {name: "Donut", price: 3, img:"https://i.imgur.com/NrQ9vQI.jpg"},
+        {name: "Brownie", price: 4, img:"https://i.imgur.com/1IbDkMl.jpg"},
+        {name: "Cupcake", price: 3.5, img:"https://i.imgur.com/eKx4B9C.jpg"},
+        {name: "Macaron", price: 4.5, img:"https://i.imgur.com/FxwG1Uj.jpg"},
+        {name: "Pudding", price: 3, img:"https://i.imgur.com/4bKiJcS.jpg"},
+        {name: "Cheesecake", price: 5.5, img:"https://i.imgur.com/KiFHYuJ.jpg"},
+        {name: "Fruit Tart", price: 5, img:"https://i.imgur.com/9uO0B3S.jpg"},
+        {name: "Churros", price: 4, img:"https://i.imgur.com/0e5WRnX.jpg"}
+      ]
+    };
+
+    let cart = [];
+
+    function createCategoryView(category) {
+      const categoryDiv = document.getElementById(${category}-view);
+      categoryDiv.innerHTML = <button class="back-button" onclick="backToMenu()">Back</button>;
+      menuData[category].forEach(item => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'item';
+        itemDiv.innerHTML = `
+          <img src="${item.img}" alt="${item.name}">
+          <h3>${item.name}</h3>
+          <p>$${item.price.toFixed(2)}</p>
+          <input type="number" min="1" value="1" id="qty-${category}-${item.name}">
+          <button onclick="addToCart('${item.name}', ${item.price}, 'qty-${category}-${item.name}')">Add to Cart</button>
+        `;
+        categoryDiv.appendChild(itemDiv);
+      });
+    }
+
+    function showCategory(category) {
+      document.getElementById('main-menu').style.display = 'none';
+      createCategoryView(category);
+      document.getElementById(${category}-view).classList.add('active');
+    }
+
+    function backToMenu() {
+      document.getElementById('main-menu').style.display = 'flex';
+      document.querySelectorAll('.category-view').forEach(div => div.classList.remove('active'));
+    }
+
+    function addToCart(name, price, qtyId) {
+      const qty = parseInt(document.getElementById(qtyId).value);
+      const existing = cart.find(item => item.name === name);
+      if(existing){
+        existing.qty += qty;
+      } else {
+        cart.push({name, price, qty});
+      }
+      updateCart();
+    }
+
+    function removeFromCart(name) {
+      cart = cart.filter(item => item.name !== name);
+      updateCart();
+    }
+
+    function updateCart() {
+      const cartItems = document.getElementById('cart-items');
+      cartItems.innerHTML = '';
+      let total = 0;
+      cart.forEach(item => {
+        const li = document.createElement('li');
+        li.innerHTML = ${item.name} x ${item.qty} <span>$${(item.price*item.qty).toFixed(2)}</span> <button onclick="removeFromCart('${item.name}')">Remove</button>;
+        cartItems.appendChild(li);
+        total += item.price * item.qty;
+      });
+      document.getElementById('total').textContent = Total: $${total.toFixed(2)};
+    }
+
+    document.getElementById('btn-beverages').addEventListener('click', ()=>showCategory('beverages'));
+    document.getElementById('btn-foods').addEventListener('click', ()=>showCategory('foods'));
+    document.getElementById('btn-desserts').addEventListener('click', ()=>showCategory('desserts'));
+    document.getElementById('btn-darkmode').addEventListener('click', ()=>document.body.classList.toggle('dark-mode'));
+  </script>
+</body>
+</html>
